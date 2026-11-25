@@ -1,0 +1,27 @@
+services:
+  nginx:
+    build: ./nginx
+    container_name: nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: unless-stopped
+    networks:
+      - transcendence
+  db:
+    image: postgres:16-alpine
+    container_name: db
+    env_file:
+      - .env
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - transcendence
+  
+volumes:
+  db_data:
+
+networks:
+  transcendence:
+
