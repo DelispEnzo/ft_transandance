@@ -5,9 +5,23 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    depends_on:
+      - backend
     restart: unless-stopped
     networks:
       - transcendence
+
+  backend:
+    build: ./backend
+    container_name: backend
+    env_file:
+      - .env
+    depends_on:
+      - db
+    restart: unless-stopped
+    networks:
+      - transcendence
+
   db:
     image: postgres:16-alpine
     container_name: db
@@ -18,10 +32,9 @@ services:
     restart: unless-stopped
     networks:
       - transcendence
-  
+
 volumes:
   db_data:
 
 networks:
   transcendence:
-
