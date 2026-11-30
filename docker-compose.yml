@@ -17,7 +17,8 @@ services:
     env_file:
       - .env
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - transcendence
@@ -25,6 +26,8 @@ services:
   db:
     image: postgres:16-alpine
     container_name: db
+    ports:
+      - "127.0.0.1:5432:5432"
     env_file:
       - .env
     volumes:
@@ -32,6 +35,11 @@ services:
     restart: unless-stopped
     networks:
       - transcendence
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   db_data:
