@@ -17,4 +17,10 @@ export class UsersService {
       select: { id: true, email: true, username: true, role: true, createdAt: true },
     });
   }
+  findByEmail(email: string) {
+    return this.prisma.user.findUnique({
+      where: { email },
+    });
+  }
 }
+
