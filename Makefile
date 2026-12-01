@@ -13,6 +13,6 @@ logs:
 clean:
 	docker compose down -v
 
-re: clean up
+re: down up
 
 .PHONY: all up down logs clean re
