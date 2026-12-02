@@ -38,6 +38,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(FileInterceptor('avatar'))
   uploadAvatar(
+    @Req() req: AuthRequest,
     @UploadedFile(
       new ParseFilePipe({
         validators: [
@@ -48,6 +49,6 @@ export class UsersController {
     )
     file: Express.Multer.File,
   ) {
-    return { nom: file.originalname, taille: file.size, type: file.mimetype };
+    return this.UsersService.updateAvatar(req.user.sub, file);
   }
 }
