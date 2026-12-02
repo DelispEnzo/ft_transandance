@@ -13,4 +13,5 @@ RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY prisma ./prisma
 COPY prisma7.config.ts ./
+COPY public ./public
 CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main"]

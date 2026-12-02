@@ -11,6 +11,15 @@ const EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
 };
 
+const AVATAR_PAR_DEFAUT = '/api/public/default-avatar.svg';
+
+function avecAvatarParDefaut<T extends { avatarPath: string | null }>(user: T | null): T | null {
+  if (!user) {
+    return user;
+  }
+  return { ...user, avatarPath: user.avatarPath ?? AVATAR_PAR_DEFAUT };
+}
+
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -34,8 +43,8 @@ export class UsersService {
     });
   }
 
-  getMyUser(id: number) {
-    return this.prisma.user.findUnique({
+  async getMyUser(id: number) {
+    const user = await this.prisma.user.findUnique({
       where: { id },
       select: {
         id: true,
@@ -48,6 +57,7 @@ export class UsersService {
         createdAt: true,
       },
     });
+    return avecAvatarParDefaut(user);
   }
 
   async updateProfile(id: number, data: UpdateProfileDto) {
@@ -60,7 +70,7 @@ export class UsersService {
       }
     }
 
-    return this.prisma.user.update({
+    const user = await this.prisma.user.update({
       where: { id },
       data,
       select: {
@@ -74,10 +84,11 @@ export class UsersService {
         createdAt: true,
       },
     });
+    return avecAvatarParDefaut(user);
   }
 
-  getPublicProfile(id: number) {
-    return this.prisma.user.findUnique({
+  async getPublicProfile(id: number) {
+    const user = await this.prisma.user.findUnique({
       where: { id },
       select: {
         id: true,
@@ -88,6 +99,7 @@ export class UsersService {
         createdAt: true,
       },
     });
+    return avecAvatarParDefaut(user);
   }
 
   async updateAvatar(id: number, file: Express.Multer.File) {
@@ -123,9 +135,44 @@ export class UsersService {
       try {
         await unlink(join(dossier, basename(ancien.avatarPath)));
       } catch {
-	      }
+        // le fichier avait déjà disparu : pas grave
+      }
     }
 
     return profil;
+  }
+
+  async removeAvatar(id: number) {
+    const dossier = join(process.cwd(), 'uploads', 'avatars');
+
+    const ancien = await this.prisma.user.findUnique({
+      where: { id },
+      select: { avatarPath: true },
+    });
+
+    const profil = await this.prisma.user.update({
+      where: { id },
+      data: { avatarPath: null },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        avatarPath: true,
+        role: true,
+        walletAddress: true,
+        isOnline: true,
+        createdAt: true,
+      },
+    });
+
+    if (ancien?.avatarPath) {
+      try {
+        await unlink(join(dossier, basename(ancien.avatarPath)));
+      } catch {
+        // le fichier avait déjà disparu : pas grave
+      }
+    }
+
+    return avecAvatarParDefaut(profil);
   }
 }
